@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NyaySaathi - Multilingual Legal Assistant</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://unpkg.com/lucide@latest"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<!-- Noto fonts covering all 9 languages -->
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans&family=Noto+Sans+Bengali&family=Noto+Sans+Gujarati&family=Noto+Sans+Kannada&family=Noto+Sans+Malayalam&family=Noto+Sans+Oriya&family=Noto+Sans+Tamil&family=Noto+Sans+Telugu&family=Noto+Sans+Gurmukhi&display=swap" rel="stylesheet">
+<style>
+body { font-family: 'Noto Sans', 'Inter', sans-serif; }
+</style>
+</head>
+<body class="bg-gray-100 min-h-screen p-4 sm:p-8">
+<div class="max-w-4xl mx-auto bg-white rounded-xl shadow-2xl p-6 sm:p-10 border-t-4 border-indigo-600">
+<h1 class="text-4xl font-extrabold text-indigo-700 text-center mb-2">NyaySaathi</h1>
+<p class="text-center text-gray-500 mb-8">ML-Based Multilingual Legal Assistance System</p>
+
+<!-- Language Selector -->
+<div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 p-4 bg-indigo-50 rounded-lg">
+<label for="language" class="text-lg font-medium text-indigo-800 mb-2 sm:mb-0">Choose Language:</label>
+<select id="language" class="p-2 border border-indigo-300 rounded-lg shadow-sm focus:ring-indigo-500 focus:border-indigo-500 transition">
+<option value="en">English</option>
+<option value="hi">Hindi</option>
+<option value="kn">Kannada</option>
+<option value="te">Telugu</option>
+<option value="ta">Tamil</option>
+<option value="ml">Malayalam</option>
+<option value="bn">Bengali</option>
+<option value="or">Odia</option>
+<option value="pa">Punjabi</option>
+</select>
+</div>
+
+<!-- User Input -->
+<label for="userQuery" class="block text-sm font-medium text-gray-700 mb-2">Your Legal Query</label>
+<textarea id="userQuery" rows="4" placeholder="Type or speak your legal query..." class="w-full p-3 border border-gray-300 rounded-lg shadow-sm focus:ring-indigo-500 focus:border-indigo-500 transition"></textarea>
+
+<div class="flex space-x-4 mb-8">
+<button id="speakBtn" class="flex-1 flex items-center justify-center px-4 py-3 bg-indigo-600 text-white font-semibold rounded-lg shadow-md hover:bg-indigo-700 transition duration-200 disabled:opacity-50">
+<i data-lucide="mic" class="w-5 h-5 mr-2"></i> Speak Query
+</button>
+<button id="submitBtn" class="flex-1 flex items-center justify-center px-4 py-3 bg-green-600 text-white font-semibold rounded-lg shadow-md hover:bg-green-700 transition duration-200 disabled:opacity-50">
+<i data-lucide="send" class="w-5 h-5 mr-2"></i> Submit
+</button>
+</div>
+
+<!-- Output Area -->
+<div id="outputContainer" class="hidden bg-gray-50 p-6 rounded-lg border border-gray-200 shadow-inner">
+<h3 id="responseHeader" class="text-2xl font-bold text-gray-800 mb-4">Legal Response:</h3>
+<div id="responseContent" class="space-y-4"></div>
+
+<div class="flex flex-col sm:flex-row space-y-3 sm:space-y-0 sm:space-x-4 mt-6 border-t pt-4">
+<button id="listenBtn" class="flex-1 flex items-center justify-center px-4 py-2 bg-blue-500 text-white font-medium rounded-lg shadow-md hover:bg-blue-600 transition duration-200 disabled:opacity-50">
+<i data-lucide="volume-2" class="w-5 h-5 mr-2"></i> Listen
+</button>
+<button id="pauseBtn" disabled class="flex-1 flex items-center justify-center px-4 py-2 bg-yellow-500 text-white font-medium rounded-lg shadow-md hover:bg-yellow-600 transition duration-200 disabled:opacity-50">
+<i data-lucide="pause" class="w-5 h-5 mr-2"></i> Pause
+</button>
+<button id="stopBtn" disabled class="flex-1 flex items-center justify-center px-4 py-2 bg-red-500 text-white font-medium rounded-lg shadow-md hover:bg-red-600 transition duration-200 disabled:opacity-50">
+<i data-lucide="square" class="w-5 h-5 mr-2"></i> Stop
+</button>
+<button id="pdfBtn" class="flex-1 flex items-center justify-center px-4 py-2 bg-purple-600 text-white font-medium rounded-lg shadow-md hover:bg-purple-700 transition duration-200 disabled:opacity-50">
+<i data-lucide="file-text" class="w-5 h-5 mr-2"></i> Download PDF
+</button>
+</div>
+
+<div class="mt-8 p-4 bg-red-100 border-l-4 border-red-500 rounded-lg flex flex-col sm:flex-row justify-between items-center">
+<p class="text-red-700 font-semibold mb-3 sm:mb-0">
+Would you like to connect with a verified legal expert based on your case category?
+</p>
+<button id="lawyerConnectBtn" class="bg-red-600 text-white px-4 py-2 rounded-full hover:bg-red-700 transition duration-300 shadow-lg">
+Connect the Lawyer
+</button>
+</div>
+</div>
+
+<!-- Loading -->
+<div id="loading" class="hidden text-center mt-10">
+<div class="animate-spin inline-block w-8 h-8 border-4 border-indigo-500 border-t-transparent rounded-full" role="status"></div>
+<p class="text-indigo-600 mt-3 font-medium">Analyzing your query...</p>
+</div>
+</div>
+
+<script>
+lucide.createIcons();
+
+// --- Elements ---
+const speakBtn = document.getElementById('speakBtn');
+const submitBtn = document.getElementById('submitBtn');
+const listenBtn = document.getElementById('listenBtn');
+const pauseBtn = document.getElementById('pauseBtn');
+const stopBtn = document.getElementById('stopBtn');
+const pdfBtn = document.getElementById('pdfBtn');
+const userQuery = document.getElementById('userQuery');
+const langSelect = document.getElementById('language');
+const responseContent = document.getElementById('responseContent');
+const outputContainer = document.getElementById('outputContainer');
+const loadingSpinner = document.getElementById('loading');
+const lawyerConnectBtn = document.getElementById('lawyerConnectBtn');
+const responseHeader = document.getElementById('responseHeader');
+
+const BACKEND_URL = 'http://127.0.0.1:5000/api/v1/classify';
+
+// --- Speech Recognition ---
+let recognitionActive = false;
+let recognitionPaused = false;
+const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+const recognition = Recognition ? new Recognition() : null;
+
+if(recognition){
+    recognition.continuous = false;
+    recognition.interimResults = true;
+
+    speakBtn.addEventListener('click', ()=>{
+        if(!recognitionActive){
+            const langCode = langSelect.value + (langSelect.value !== 'en' ? '-IN' : '-US');
+            recognition.lang = langCode;
+            recognition.start();
+            speakBtn.textContent = 'Listening...';
+            speakBtn.disabled = true;
+            recognitionActive = true;
+            pauseBtn.disabled = false;
+            stopBtn.disabled = false;
+        }
+    });
+
+    pauseBtn.addEventListener('click', ()=>{
+        if(recognitionActive){
+            recognition.stop();
+            recognitionPaused = true;
+            pauseBtn.disabled = true;
+            speakBtn.textContent = 'Resume';
+            speakBtn.disabled = false;
+        }
+    });
+
+    stopBtn.addEventListener('click', ()=>{
+        if(recognitionActive){
+            recognition.stop();
+            recognitionActive = false;
+            recognitionPaused = false;
+            pauseBtn.disabled = true;
+            stopBtn.disabled = true;
+            speakBtn.textContent = '🎤 Speak Query';
+            speakBtn.disabled = false;
+        }
+    });
+
+    recognition.onresult = (event)=>{
+        const transcript = Array.from(event.results).map(r=>r[0].transcript).join('');
+        userQuery.value = transcript;
+    };
+
+    recognition.onend = ()=>{
+        recognitionActive = false;
+        recognitionPaused = false;
+        speakBtn.textContent = '🎤 Speak Query';
+        speakBtn.disabled = false;
+        pauseBtn.disabled = true;
+        stopBtn.disabled = true;
+    };
+}
+
+// --- Mock Lawyer Database ---
+const lawyersData = {
+    "Family Law": {
+        "Divorce": [
+            { name: "Adv. Ramesh Kumar", city: "Delhi" },
+            { name: "Adv. Priya Sharma", city: "Mumbai" },
+            { name: "Adv. Kavita Joshi", city: "Bangalore" }
+        ],
+        "Child Custody": [
+            { name: "Adv. Sunil Mehta", city: "Delhi" },
+            { name: "Adv. Neha Kapoor", city: "Chennai" }
+        ],
+        "Maintenance & Alimony": [
+            { name: "Adv. Anil Sharma", city: "Mumbai" },
+            { name: "Adv. Pooja Verma", city: "Hyderabad" }
+        ]
+    },
+    "Property & Land": {
+        "Land Disputes": [
+            { name: "Adv. Rajesh Singh", city: "Bangalore" },
+            { name: "Adv. Priya Reddy", city: "Hyderabad" }
+        ],
+        "Tenant Issues": [
+            { name: "Adv. Sunita Rao", city: "Chennai" },
+            { name: "Adv. Manoj Kumar", city: "Delhi" }
+        ]
+    },
+    "Cyber Law": {
+        "Online Fraud": [
+            { name: "Adv. Arjun Iyer", city: "Bangalore" },
+            { name: "Adv. Meera Nair", city: "Kochi" }
+        ],
+        "Data Privacy": [
+            { name: "Adv. Ravi Gupta", city: "Delhi" },
+            { name: "Adv. Shruti Singh", city: "Mumbai" }
+        ]
+    },
+    "Women & Child Protection": {
+        "Domestic Violence": [
+            { name: "Adv. Neha Kapoor", city: "Delhi" },
+            { name: "Adv. Kavya Rao", city: "Bangalore" }
+        ],
+        "Child Abuse & Rights": [
+            { name: "Adv. Anjali Mehta", city: "Mumbai" },
+            { name: "Adv. Rohan Sharma", city: "Hyderabad" }
+        ]
+    },
+    "Consumer Protection": {
+        "Defective Products": [
+            { name: "Adv. Sunil Gupta", city: "Delhi" },
+            { name: "Adv. Priya Verma", city: "Chennai" }
+        ],
+        "Service Complaints": [
+            { name: "Adv. Rajesh Joshi", city: "Bangalore" },
+            { name: "Adv. Meera Rao", city: "Mumbai" }
+        ]
+    },
+    "Criminal Law": {
+        "Theft & Robbery": [
+            { name: "Adv. Ajay Kumar", city: "Delhi" },
+            { name: "Adv. Kiran Sharma", city: "Mumbai" }
+        ],
+        "Assault & Harassment": [
+            { name: "Adv. Neha Singh", city: "Bangalore" },
+            { name: "Adv. Rohan Mehta", city: "Chennai" }
+        ]
+    },
+    "Employment & Labor": {
+        "Workplace Harassment": [
+            { name: "Adv. Arjun Mehta", city: "Hyderabad" },
+            { name: "Adv. Priya Rao", city: "Delhi" }
+        ],
+        "Contract & Termination": [
+            { name: "Adv. Sunil Sharma", city: "Mumbai" },
+            { name: "Adv. Kavya Singh", city: "Bangalore" }
+        ]
+    }
+};
+
+
+
+// --- Track current query info ---
+let currentCategory = '';
+let currentSubcategory = '';
+let currentLawyersForPDF = [];
+
+// --- Submit Query ---
+submitBtn.addEventListener('click', async ()=>{
+    const query = userQuery.value.trim();
+    if(!query) return alert("Please enter a query!");
+
+    submitBtn.disabled = true;
+    speakBtn.disabled = true;
+    loadingSpinner.classList.remove('hidden');
+    outputContainer.classList.add('hidden');
+    responseContent.innerHTML = '';
+
+    const payload = { query, target_lang: langSelect.value };
+    try{
+        const res = await fetch(BACKEND_URL,{
+            method:'POST',
+            headers:{'Content-Type':'application/json'},
+            body:JSON.stringify(payload)
+        });
+        const data = await res.json();
+        displayResponse(data);
+    } catch(err){
+        alert("Backend connection failed. Make sure Flask is running.");
+        console.error(err);
+    } finally{
+        submitBtn.disabled=false;
+        speakBtn.disabled=false;
+        loadingSpinner.classList.add('hidden');
+    }
+});
+
+// --- Display Response ---
+function displayResponse(data){
+    responseContent.innerHTML='';
+    currentCategory = data.main_classification;
+    currentSubcategory = data.sub_classification;
+    currentLawyersForPDF = [];
+
+    const fields = [
+        {label:"Category", value:data.main_classification},
+        {label:"Subcategory", value:data.sub_classification},
+        {label:"Time", value:data.estimated_time_period},
+        {label:"Cost", value:data.estimated_cost_details}
+    ];
+
+    fields.forEach(f=>{
+        const div=document.createElement('div');
+        div.className='p-3 bg-white rounded-lg border';
+        div.innerHTML=`<span class="font-semibold text-indigo-600">${f.label}: </span><span class="response-value">${f.value}</span>`;
+        responseContent.appendChild(div);
+    });
+
+    // Action Steps
+    const stepsDiv=document.createElement('div');
+    stepsDiv.className='p-3 bg-white rounded-lg border';
+    const stepsHeader=document.createElement('p');
+    stepsHeader.className='font-semibold text-indigo-600 mb-2';
+    stepsHeader.textContent="Action Steps:";
+    stepsDiv.appendChild(stepsHeader);
+
+    const stepsList=document.createElement('ol');
+    stepsList.className='list-decimal list-inside space-y-1 ml-4';
+    data.action_steps.forEach(step=>{
+        const li=document.createElement('li');
+        li.textContent=step;
+        stepsList.appendChild(li);
+    });
+    stepsDiv.appendChild(stepsList);
+    responseContent.appendChild(stepsDiv);
+
+    // Lawyer Info placeholder
+    const lawyerDiv=document.createElement('div');
+    lawyerDiv.className='p-3 bg-yellow-50 rounded-lg border border-yellow-300';
+    lawyerDiv.innerHTML=`<p class="font-semibold text-yellow-700 mb-1">Lawyer Connect Info:</p><span class="response-value">${data.lawyer_connect_info}</span>`;
+    responseContent.appendChild(lawyerDiv);
+
+    outputContainer.classList.remove('hidden');
+    speechSynthesis.cancel();
+    listenBtn.disabled=false;
+    pauseBtn.disabled=true;
+    stopBtn.disabled=true;
+}
+
+// --- TTS ---
+listenBtn.addEventListener('click', ()=>{
+    if(speechSynthesis.speaking) speechSynthesis.resume();
+    else{
+        const text=Array.from(responseContent.querySelectorAll('.response-value, li')).map(el=>el.textContent).join('. ');
+        const msg=new SpeechSynthesisUtterance(text);
+        const lang=langSelect.value;
+        msg.lang=lang + (lang!=='en'?'-IN':'-US');
+        msg.onstart=()=>{listenBtn.disabled=true; pauseBtn.disabled=false; stopBtn.disabled=false;}
+        msg.onend=()=>{listenBtn.disabled=false; pauseBtn.disabled=true; stopBtn.disabled=true;}
+        speechSynthesis.speak(msg);
+    }
+});
+pauseBtn.addEventListener('click', ()=>{ if(speechSynthesis.speaking){speechSynthesis.pause(); pauseBtn.disabled=true; listenBtn.disabled=false;} });
+stopBtn.addEventListener('click', ()=>{ if(speechSynthesis.speaking){speechSynthesis.cancel(); pauseBtn.disabled=true; stopBtn.disabled=true; listenBtn.disabled=false;} });
+
+// --- Lawyer Connect ---
+lawyerConnectBtn.addEventListener('click', () => {
+    if (outputContainer.classList.contains('hidden')) {
+        alert("Submit a legal query first to get relevant lawyers.");
+        return;
+    }
+
+    // Ask user if they want to share location
+    if (confirm("Do you want to share your location to find nearby lawyers?")) {
+        if (navigator.geolocation) {
+            navigator.geolocation.getCurrentPosition(pos => {
+                // You can later map pos.coords to city; for now we simulate
+                const userCity = "Simulated City";
+
+                const category = responseContent.querySelectorAll('div span.response-value')[0]?.textContent || "";
+                const subcategory = responseContent.querySelectorAll('div span.response-value')[1]?.textContent || "";
+
+                const relevantLawyers = (lawyersData[category] && lawyersData[category][subcategory]) || [];
+
+                if (relevantLawyers.length === 0) {
+                    alert("No lawyer available for this category/subcategory in your location.");
+                    return;
+                }
+
+                let list = `Lawyers for ${subcategory} (${category}):\n`;
+                relevantLawyers.forEach(lawyer => {
+                    list += `• ${lawyer.name} (${lawyer.city})\n`;
+                });
+                alert(list);
+
+            }, err => {
+                alert("Location access denied. Showing all lawyers for this category/subcategory.");
+                showAllLawyers();
+            });
+        } else {
+            alert("Geolocation not supported. Showing all lawyers for this category/subcategory.");
+            showAllLawyers();
+        }
+    } else {
+        // User denied location sharing, show all lawyers
+        showAllLawyers();
+    }
+});
+
+// Helper function
+function showAllLawyers() {
+    const category = responseContent.querySelectorAll('div span.response-value')[0]?.textContent || "";
+    const subcategory = responseContent.querySelectorAll('div span.response-value')[1]?.textContent || "";
+    const relevantLawyers = (lawyersData[category] && lawyersData[category][subcategory]) || [];
+
+    if (relevantLawyers.length === 0) {
+        alert("No lawyer available for this category/subcategory.");
+        return;
+    }
+
+    let list = `Lawyers for ${subcategory} (${category}):\n`;
+    relevantLawyers.forEach(lawyer => {
+        list += `• ${lawyer.name} (${lawyer.city})\n`;
+    });
+    alert(list);
+}
+
+
+function showLawyersOnFrontend(lawyers){
+    if(lawyers.length===0){alert("No lawyers available."); return;}
+    const lawyerDiv=document.createElement('div');
+    lawyerDiv.className='p-3 bg-green-50 rounded-lg border border-green-300 mt-4';
+    const header=document.createElement('p');
+    header.className='font-semibold text-green-700 mb-2';
+    header.textContent="Recommended Lawyers:";
+    lawyerDiv.appendChild(header);
+    const list=document.createElement('ul');
+    list.className='list-disc list-inside space-y-1';
+    lawyers.forEach(lawyer=>{
+        const li=document.createElement('li');
+        li.textContent=`${lawyer.name} - ${lawyer.city}`;
+        list.appendChild(li);
+    });
+    lawyerDiv.appendChild(list);
+    responseContent.appendChild(lawyerDiv);
+    currentLawyersForPDF = lawyers;
+}
+
+// --- PDF Generation (English) ---
+pdfBtn.addEventListener('click', ()=>{
+    const { jsPDF } = window.jspdf;
+    const doc=new jsPDF();
+    let y=20;
+    doc.setFontSize(18); doc.text("NyaySaathi Legal Response", 20, y); y+=10;
+    doc.setFontSize(12); doc.text("Query:", 20, y); y+=6;
+    doc.text(userQuery.value, 20, y); y+=10;
+
+    const elements=responseContent.querySelectorAll('div');
+    elements.forEach(el=>{
+        const label=el.querySelector('span.font-semibold')?.textContent||'';
+        const value=el.querySelector('span.response-value')?.textContent||'';
+        doc.text(`${label} ${value}`, 20, y); y+=6;
+        if(el.querySelectorAll('li').length>0){
+            el.querySelectorAll('li').forEach(li=>{doc.text(' - '+li.textContent, 25, y); y+=6;});
+        }
+    });
+
+    // Include lawyers
+    if(currentLawyersForPDF.length>0){
+        y+=6;
+        doc.text("Recommended Lawyers:", 20, y); y+=6;
+        currentLawyersForPDF.forEach(lawyer=>{
+            doc.text(` - ${lawyer.name} (${lawyer.city})`, 25, y); y+=6;
+        });
+    }
+
+    doc.save('nyaysaathi_report.pdf');
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,16 @@
+import { jsPDF } from "jspdf";
+
+const exportPdf = async () => {
+  const doc = new jsPDF();
+  const fontData = await fetch("/fonts/NotoSans-Regular.ttf")
+    .then(res => res.arrayBuffer());
+  
+  doc.addFileToVFS("NotoSans-Regular.ttf", btoa(
+    String.fromCharCode(...new Uint8Array(fontData))
+  ));
+  doc.addFont("NotoSans-Regular.ttf", "NotoSans-Regular", "normal");
+  doc.setFont("NotoSans-Regular");
+
+  doc.text("नमस्ते दुनिया", 10, 10); // Example text
+  doc.save("nyaysaathi_report.pdf");
+};

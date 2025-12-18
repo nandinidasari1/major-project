@@ -1,0 +1,14 @@
+{
+  "type": "service_account",
+  "project_id": "gen-lang-client-0323738982",
+  "private_key_id": "7f6e2a859e05e5c2db25f9ff61d8b605d91cce3a",
+  "private_key": "-----BEGIN PRIVATE KEY-----\nMIIEvQIBADANBgkqhkiG9w0BAQEFAASCBKcwggSjAgEAAoIBAQDJHejPDZkw4Esh\n9mCb0s5/OrwiN6mUjsHPxK48pWQ8cuHIl/EKOEwacxOmlr136zl7ffbPcmAUHYjG\nd4wd/d/bMr+oDBZGiP14nTtI4I25D++4P96OTHSWAfAJH0VaYZhe180h59E23nzl\npxepgJEcM1ZDK8bFjY5h6JU/iFskrV52aOFs2mIg5xMNHLVuVb8Vaa7Ap/TOodmR\nAXx7ZqIz/h3D544WOPhYf+SGA21H5AVLRvDqacVMuZPIMlBffEyQU9Qs6OQv6Ip4\nXaD9K6FgQTy2WdI1Ojvx0st5ag7tcoSdZJuIgsAlkjuUO4WCXTOrYR20NUfvv37o\ntf/x6kQVAgMBAAECggEAGtjTxaQGkZg3X1rAzbxH1YMVLyooCI1AAQi7y5u2dD1P\nt5PU2Ozn99XpxyCzPSlY3IvVoR6fBcBljDzUJwLHWb7+B6RJavQJhgrTKajUMmKW\nuQ1Jm8xH+ehbTxRuESEbEnoTR5Xm/0CXAp8aEQX5GP8fYksbNy7s1VQTbE47AHup\nS1x6DtDyTSz9czU72wB+cPdtPZABnC/5B2z/0Gr50vDcQX+YUI/AG5i5hTFQQDHl\n09BQgMe1oKeUdgVVhMCi2pu+0hm4QXobz5LkdQA4DoNeXZP7h0Y+LBm7S0Skxacy\nBRNcj25gHG8CjGpt5JOLtjLyRdFP/e6OdAoqC4T4RwKBgQD7qCCrjuudJ/t7UStE\nAJLDcRRctdcK268vnHLWhfGOMUmQD2SHlu8weoQElijjqnvBaokrJDsjaItUhkfN\nVndkIkRKHbMnKveD0bfCAv8faqgFRafqrZ7twwjNFWCEWVJJlwhBxPGi9FQorYh2\naPaGY8Na5c5v+YfXEa1eJqaeWwKBgQDMlnxfYaB9XUBvRf8iy2AuUzywuGRYoKGK\n+DqSMdTRHqUvZbaTfgrrsECFNkclTc9TaPAYHXcHmI+oTkGNDhO2IsBqnyn27GFA\nqGmPkBfnyO6Xq55l58xOc2HhzTjQK4O/AP6eti5pWksyzJGpbXzZYqKeiu9x5yGf\n5HnrAKcSTwKBgHjoUyH53au47PNXkSDv4ZNy/eR5HSNDXwzR7r6wxdiaR4ymSJd4\nZdz1z/3gIy8W1rSbueF3W85sSRzIEzFNjLkYWZT+Zfe4hgjYNqBJDkgK10UJLV7s\nIcJ8BPt7fM65l3Zx0O7Ab5PqLZEJptm1HlR9E/vVE3Tq/1/OR2xHx5+nAoGAeqFd\nTYLkQyDJRamMQ9vp+/qSr07nfyRRkE44NXc/HFYlJ2LtbD0p6JpOIkslnBumwVVu\nTNYkid4NhhHaQuWENTFhaseazNJlfO81zwLNAXc0ZJ9PI8Ase3231zQ+8LCUmMHM\n3W9QJIAmAP4T9Z2WL2trFGMtIXYsdn3qAk3y1wsCgYEAwLARxS/GHO1w4uHYAKcE\npI2dhfWEQEMbVfZ7oTKhkDyFpHfh7g6ipivK8nFTVfoZi1VW1Qm6XlccXCqB/mz7\ncwDRRG+MiuYpbNPAj9myx+Lb7PKdx0BkrndCfSb4w5De9twKDY75bapbc1P7M5kN\nu1N8M7iIHr9YsfYfrtrRJwE=\n-----END PRIVATE KEY-----\n",
+  "client_email": "nyaaysaathi@gen-lang-client-0323738982.iam.gserviceaccount.com",
+  "client_id": "108376813067314589415",
+  "auth_uri": "https://accounts.google.com/o/oauth2/auth",
+  "token_uri": "https://oauth2.googleapis.com/token",
+  "auth_provider_x509_cert_url": "https://www.googleapis.com/oauth2/v1/certs",
+  "client_x509_cert_url": "https://www.googleapis.com/robot/v1/metadata/x509/nyaaysaathi%40gen-lang-client-0323738982.iam.gserviceaccount.com",
+  "universe_domain": "googleapis.com"
+}
+https://github.com/sowmyagk/major-project
